@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}Ana Sayfa • Hava Durumu{% endblock %}
+
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-10 col-lg-9">
+     
+      <div class="card shadow-sm p-4">
+        <h5 class="mb-3">Hava Durumu</h5>
+
+        <form method="get" class="row gy-2 gx-2 align-items-center">
+          <div class="col-9">
+            <select name="city" class="form-select">
+              <option value="">— İl seçin —</option>
+              {% for cty in cities %}
+                <option value="{{ cty }}" {% if city == cty %}selected{% endif %}>{{ cty }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-3 d-grid">
+            <button class="btn btn-primary">Ara</button>
+          </div>
+        </form>
+
+        {% if msg %}
+          <div class="alert alert-{{ msg_type }} mt-3 mb-0">{{ msg }}</div>
+        {% endif %}
+      </div>
+
+      {% if city and weather %}
+        <div class="card shadow-sm p-4 mt-3">
+          <div class="row g-3 align-items-center">
+            <div class="col-12 col-md-8 d-flex align-items-start gap-3">
+              <div style="font-size:64px; line-height:1">{{ weather.icon }}</div>
+              <div>
+                <div class="fs-5 fw-semibold">{{ weather.desc }}</div>
+                <div class="text-muted">Konum: <span class="text-decoration-underline">{{ city }}</span></div>
+              </div>
+            </div>
+            <div class="col-12 col-md-4 text-md-end">
+              <div class="display-6 fw-bold m-0">{{ weather.temperature }}°C</div>
+              {% if weather.apparent %}<div class="text-muted">Hissedilen: {{ weather.apparent }}°C</div>{% endif %}
+            </div>
+          </div>
+
+          <hr class="my-4">
+          <div class="row text-center text-md-start small g-3">
+            <div class="col-6 col-md-2"><div class="text-muted">Nem</div><div class="fw-semibold">{{ weather.humidity|default:"—" }}%</div></div>
+            <div class="col-6 col-md-2"><div class="text-muted">Rüzgâr</div><div class="fw-semibold">{% if weather.wind_speed %}{{ weather.wind_speed }} m/s{% else %}—{% endif %}{% if weather.wind_dir %} ({{ weather.wind_dir }}°){% endif %}</div></div>
+            <div class="col-6 col-md-2"><div class="text-muted">Basınç</div><div class="fw-semibold">{% if weather.pressure %}{{ weather.pressure }} hPa{% else %}—{% endif %}</div></div>
+            <div class="col-6 col-md-2"><div class="text-muted">Görüş</div><div class="fw-semibold">{% if weather.visibility %}{{ weather.visibility }} km{% else %}—{% endif %}</div></div>
+            <div class="col-6 col-md-2"><div class="text-muted">Bulut</div><div class="fw-semibold">{{ weather.cloud_cover|default:"—" }}%</div></div>
+            <div class="col-6 col-md-2"><div class="text-muted">Kod</div><div class="fw-semibold">{% if weather.weather_code %}{{ weather.weather_code }}{% else %}—{% endif %}</div></div>
+          </div>
+        </div>
+      {% else %}
+        <div class="card shadow-sm p-4 mt-3">
+          <small class="text-muted">Listeden bir il seçip "Ara" ya bas.</small>
+        </div>
+      {% endif %}
+      {% if city and coords %}
+        <div class="card shadow-sm p-4 mt-3">
+          <h6 class="mb-3">Haritada Konum</h6>
+          <div id="map" class="leaflet-map"></div>
+        </div>
+      {% endif %}
+      {% if forecast %}
+        
+        <div class="card shadow-sm p-4 mt-3">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <h6 class="mb-0">7 Günlük Hava Tahmini</h6>
+            <a href="/" class="btn btn-sm btn-outline-secondary">- Anasayfa</a>
+          </div>
+          <div class="small text-muted mb-3">
+            81 ilden birini seç; istersen ileride koordinat girişi de ekleyebiliriz.
+          </div>
+
+          <div class="list-group list-group-flush forecast-list">
+            {% for data in forecast %}
+              <div class="list-group-item px-0 py-3">
+                <div class="row g-2 align-items-center">
+                  <div class="col-12 col-md-2">
+                    <div class="dow text-muted">{{ data.dow }}</div>
+                    <div class="date text-muted small">{{ data.date }}</div>
+                  </div>
+                  <div class="col-12 col-md-5 d-flex align-items-center gap-3">
+                    <div class="emoji-lg">{{ data.icon }}</div>
+                    <div class="fw-semibold">{{ data.desc }}</div>
+                  </div>
+                  <div class="col-12 col-md-3 d-flex flex-wrap gap-2">
+                    <span class="pill">Nem: {{ data.humidity|default:"—" }}%</span>
+                    <span class="pill">Rüzgâr: {% if data.wind %}{{ d.wind }} m/s{% else %}—{% endif %}</span>
+                    <span class="pill">Görüş: {% if data.visibility %}{{ d.visibility }} km{% else %}—{% endif %}</span>
+                  </div>
+                  <div class="col-12 col-md-2 text-md-end">
+                    <div class="temp-max-big">{{ data.max }}°</div>
+                    <div class="temp-min-small">{{ data.min }}°</div>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+   
+  {% if coords %}{{ coords|json_script:"coords-data" }}{% endif %}
+  {% if weather %}{{ weather|json_script:"weather-data" }}{% endif %}
+  {% if city %}{{ city|json_script:"city-data" }}{% endif %}
+{% endblock %}
+
+
+{% block extra_scripts %}
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    (function () {   
+      const getJSON = (id) => {
+        const el = document.getElementById(id);
+        return el ? JSON.parse(el.textContent) : null;
+      };
+
+      const coords = getJSON("coords-data");
+      if (!coords) return;
+
+      const city = getJSON("city-data");
+      const weather = getJSON("weather-data");
+
+      const map = L.map('map', { scrollWheelZoom: false })
+                   .setView([coords.lat, coords.lon], 11);
+
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+      }).addTo(map);
+
+      const iconEmoji = weather && weather.icon ? weather.icon : "📍";
+      const tempText  = (weather && weather.temperature != null) ? `${weather.temperature}°C` : '—';
+      const descText  = weather && weather.desc ? weather.desc : '';
+      const cityText  = city || 'Seçilen konum';
+
+      const popupHtml = `
+        <div style="min-width:140px">
+          <div style="font-size:20px;line-height:1.2">${iconEmoji} <strong>${cityText}</strong></div>
+          <div class="text-muted small">${descText}</div>
+          <div class="fw-semibold">${tempText}</div>
+        </div>
+      `;
+      L.marker([coords.lat, coords.lon]).addTo(map).bindPopup(popupHtml).openPopup();
+    })();
+  </script>
+{% endblock %}

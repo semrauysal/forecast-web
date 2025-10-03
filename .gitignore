@@ -1,0 +1,6 @@
+/.env
+/db.sqli.te3
+/db.sqlite3
+/venv
+_*
+*_
