@@ -113,41 +113,68 @@
 
 
 {% block extra_scripts %}
+  <!-- Leaflet kütüphanesi -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
   <script>
-    (function () {   
-      const getJSON = (id) => {
-        const el = document.getElementById(id);
-        return el ? JSON.parse(el.textContent) : null;
-      };
+    /* Basit yardımcı fonksiyon:
+       Verilen id'li <script type="application/json"> içindeki JSON'u okur. */
+    function jsonuAl(id) {
+      var eleman = document.getElementById(id);
+      if (!eleman) {
+        return null;
+      }
+      try {
+        return JSON.parse(eleman.textContent);
+      } catch (hata) {
+        console.log("JSON okunamadı:", id, hata);
+        return null;
+      }
+    }
 
-      const coords = getJSON("coords-data");
-      if (!coords) return;
+    // Sayfa yüklendiğinde çalışsın
+    document.addEventListener("DOMContentLoaded", function () {
+      // Şehir koordinatları (lat, lon) zorunlu
+      var koordinatlar = jsonuAl("coords-data");
+      if (!koordinatlar || koordinatlar.lat == null || koordinatlar.lon == null) {
+        // Koordinat yoksa harita kuramayız
+        console.log("Koordinat bulunamadı.");
+        return;
+      }
 
-      const city = getJSON("city-data");
-      const weather = getJSON("weather-data");
+      // İsteğe bağlı bilgiler
+      var sehir   = jsonuAl("city-data");        // "Adıyaman" gibi
+      var hava    = jsonuAl("weather-data");     // sıcaklık, ikon, açıklama
 
-      const map = L.map('map', { scrollWheelZoom: false })
-                   .setView([coords.lat, coords.lon], 11);
+      // Haritayı kur
+      var harita = L.map("map", { scrollWheelZoom: false });
+      harita.setView([koordinatlar.lat, koordinatlar.lon], 11);
 
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      // Harita katmanı (OSM)
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
-        attribution: '&copy; OpenStreetMap contributors'
-      }).addTo(map);
+        attribution: "&copy; OpenStreetMap contributors"
+      }).addTo(harita);
 
-      const iconEmoji = weather && weather.icon ? weather.icon : "📍";
-      const tempText  = (weather && weather.temperature != null) ? `${weather.temperature}°C` : '—';
-      const descText  = weather && weather.desc ? weather.desc : '';
-      const cityText  = city || 'Seçilen konum';
+      // Popup için metinleri hazırla (boşsa basit varsayılan ver)
+      var ikon   = (hava && hava.icon) ? hava.icon : "📍";
+      var sicak  = (hava && hava.temperature != null) ? (hava.temperature + "°C") : "—";
+      var acikla = (hava && hava.desc) ? hava.desc : "";
+      var sehirAdi = sehir ? sehir : "Seçilen konum";
 
-      const popupHtml = `
-        <div style="min-width:140px">
-          <div style="font-size:20px;line-height:1.2">${iconEmoji} <strong>${cityText}</strong></div>
-          <div class="text-muted small">${descText}</div>
-          <div class="fw-semibold">${tempText}</div>
-        </div>
-      `;
-      L.marker([coords.lat, coords.lon]).addTo(map).bindPopup(popupHtml).openPopup();
-    })();
+      // Basit HTML (template literal yerine + ile birleştirme)
+      var popupIcerik =
+        '<div style="min-width:140px">' +
+          '<div style="font-size:20px;line-height:1.2">' + ikon + ' <strong>' + sehirAdi + '</strong></div>' +
+          '<div class="text-muted small">' + acikla + '</div>' +
+          '<div class="fw-semibold">' + sicak + '</div>' +
+        '</div>';
+
+      // İşaretçi ekle ve popup aç
+      L.marker([koordinatlar.lat, koordinatlar.lon])
+        .addTo(harita)
+        .bindPopup(popupIcerik)
+        .openPopup();
+    });
   </script>
 {% endblock %}

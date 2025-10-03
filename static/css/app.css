@@ -27,7 +27,7 @@ body.dark .page-bg {
     linear-gradient(180deg, #0b0e13, #0f1115);
 }
 
-/* İçerik katmanı */
+
 nav, footer, main, .card { position: relative; z-index: 1; }
 
 /* Bölüm başlığı rozeti */
