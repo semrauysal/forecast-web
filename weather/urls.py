@@ -1,4 +1,4 @@
-# weather/urls.py
+
 from django.urls import path
 from weather.views import home
 

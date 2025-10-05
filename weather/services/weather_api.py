@@ -32,7 +32,7 @@ CODE_TR = {
     8000: "Fırtına",
 }
 
-# Kod → Emoji
+
 CODE_ICON = {
     1000: "☀️", 1100: "🌤️", 1101: "⛅", 1102: "☁️",
     2000: "🌫️", 2100: "🌫️",
@@ -66,7 +66,6 @@ def get_weather(lat: float, lon: float):
     params = {
         "location": f"{lat},{lon}",
         "units": "metric",
-        # Bu alanları özellikle iste (bazı hesaplarda alanlar belirtilmezse dönmeyebilir)
         "fields": ",".join([
             "temperature",
             "temperatureApparent",
@@ -103,12 +102,12 @@ def get_weather(lat: float, lon: float):
             "weather_code": code,
             "desc": CODE_TR.get(code, str(code) if code is not None else "Bilinmiyor"),
             "icon": CODE_ICON.get(code, "🌡️"),
-            "humidity": _get(values.get("humidity")),                         # %
-            "wind_speed": _get(values.get("windSpeed")),                      # m/s
-            "wind_dir": _get(values.get("windDirection")),                    # derece
-            "pressure": _get(values.get("pressureSeaLevel")),                 # hPa
-            "visibility": _get(values.get("visibility")),                     # km
-            "cloud_cover": _get(values.get("cloudCover")),                    # %
+            "humidity": _get(values.get("humidity")),                         
+            "wind_speed": _get(values.get("windSpeed")),                      
+            "wind_dir": _get(values.get("windDirection")),                    
+            "pressure": _get(values.get("pressureSeaLevel")),                 
+            "visibility": _get(values.get("visibility")),                     
+            "cloud_cover": _get(values.get("cloudCover")),                   
         }
     except requests.RequestException as e:
         print(e)

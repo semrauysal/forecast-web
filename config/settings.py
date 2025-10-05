@@ -10,11 +10,7 @@ load_dotenv(BASE_DIR / ".env")
 SECRET_KEY = os.getenv("SECRET_KEY", "dev-secret-degistir")
 DEBUG = os.getenv("DEBUG", "True") == "True"
 
-# ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
-# CSRF_TRUSTED_ORIGINS = os.getenv(
-#     "CSRF_TRUSTED_ORIGINS",
-#     "http://127.0.0.1:8000,http://localhost:8000"
-# ).split(",")
+
 
 APP_CONTACT = os.getenv("APP_CONTACT")
 TOMORROW_API_KEY = os.getenv("TOMORROW_API_KEY" )
@@ -65,25 +61,10 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 
 
-# DATABASES = {
-#     "default": {
-#         "ENGINE": "django.db.backends.sqlite3",
-#         "NAME": BASE_DIR / "db.sqlite3",
-#     }
-# }
-
-# [9] Parola doğrulama
-# AUTH_PASSWORD_VALIDATORS = [
-#     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
-#     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
-#     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
-#     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
-# ]
 
 
 LANGUAGE_CODE = "tr-tr"
 TIME_ZONE = "Europe/Istanbul"
-# USE_I18N = True
 USE_TZ = True  
 
 
